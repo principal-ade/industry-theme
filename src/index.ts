@@ -3,7 +3,7 @@
  * Based on https://theme-ui.com/theme-spec
  */
 
-import { iceTangerineDarkTheme } from './themes';
+import { slateNeonTheme } from './themes';
 
 // Component style variant types
 type ButtonVariant = {
@@ -145,8 +145,8 @@ export interface Theme {
   };
 }
 
-// Default theme - Ice Tangerine Dark
-export const theme: Theme = iceTangerineDarkTheme;
+// Default theme - Slate Neon
+export const theme: Theme = slateNeonTheme;
 
 // Export all themes for direct access
 export {
@@ -156,6 +156,8 @@ export {
   matrixMinimalTheme,
   slateTheme,
   slateNeonTheme,
+  slateSageTheme,
+  slatePeachTheme,
   slateGoldTheme,
   iceTangerineTheme,
   iceTangerineDarkTheme,

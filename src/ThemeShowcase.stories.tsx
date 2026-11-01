@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ThemeShowcase } from './ThemeShowcase';
+
 import {
   terminalTheme,
   regalTheme,
   matrixTheme,
   slateTheme,
   slateNeonTheme,
+  slateSageTheme,
+  slatePeachTheme,
   slateGoldTheme,
   iceTangerineTheme,
   iceTangerineDarkTheme,
@@ -13,6 +15,7 @@ import {
   neuralPulseTheme,
   humanCentricTheme,
 } from './themes';
+import { ThemeShowcase } from './ThemeShowcase';
 
 const meta: Meta<typeof ThemeShowcase> = {
   title: 'Themes/ThemeShowcase',
@@ -84,6 +87,22 @@ export const SlateNeon: Story = {
   args: {
     theme: slateNeonTheme,
     title: 'Slate Neon Theme',
+    showValues: true,
+  },
+};
+
+export const SlateSage: Story = {
+  args: {
+    theme: slateSageTheme,
+    title: 'Slate Sage Theme',
+    showValues: true,
+  },
+};
+
+export const SlatePeach: Story = {
+  args: {
+    theme: slatePeachTheme,
+    title: 'Slate Peach Theme',
     showValues: true,
   },
 };

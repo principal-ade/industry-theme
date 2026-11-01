@@ -1445,6 +1445,39 @@ export const slateNeonTheme: Theme = {
   },
 };
 
+// Slate Sage - Slate Neon's reading surfaces with muted sage and terracotta.
+export const slateSageTheme: Theme = {
+  ...slateNeonTheme,
+  colors: {
+    ...slateNeonTheme.colors,
+    primary: '#cf987e',
+    secondary: '#dfae97',
+    accent: '#94bfa2',
+    backgroundDark: slateNeonTheme.colors.background,
+    highlightBorder: '#cf987e',
+    textOnSecondary: slateNeonTheme.colors.background,
+  },
+  buttons: {
+    ...slateNeonTheme.buttons,
+    primary: {
+      ...slateNeonTheme.buttons.primary,
+      color: slateNeonTheme.colors.textOnPrimary,
+    },
+  },
+};
+
+// Slate Peach - a softer green-and-peach alternative to Slate Sage.
+export const slatePeachTheme: Theme = {
+  ...slateSageTheme,
+  colors: {
+    ...slateSageTheme.colors,
+    primary: '#e6a080',
+    secondary: '#efb89e',
+    accent: '#7ccf9a',
+    highlightBorder: '#e6a080',
+  },
+};
+
 // Slate Gold theme - Slate's sophisticated greys with Enterprise's Circuit Gold accents
 export const slateGoldTheme: Theme = {
   // Spacing scale (used for margin, padding, etc.)
@@ -1607,8 +1640,7 @@ export const iceTangerineDarkTheme: Theme = {
   // Typography
   fonts: {
     body: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-    heading:
-      '"Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    heading: '"Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
     monospace: '"Fira Code", "SF Mono", Monaco, Inconsolata, monospace',
   },
 
@@ -1764,8 +1796,7 @@ export const iceTangerineTheme: Theme = {
   // Typography
   fonts: {
     body: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-    heading:
-      '"Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    heading: '"Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
     monospace: '"Fira Code", "SF Mono", Monaco, Inconsolata, monospace',
   },
 

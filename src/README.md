@@ -94,6 +94,28 @@ const fontSize = getFontSize(theme, 2); // theme.fontSizes[2]
 const borderRadius = getRadius(theme, 1); // theme.radii[1]
 ```
 
+## Slate Sage reading theme
+
+`slateSageTheme` keeps Slate Neon's dark surfaces and typography, with muted sage
+(`#94bfa2`) for inline code and internal links and terracotta (`#cf987e`) for
+primary text and external links. Its secondary/hover color is a softer terracotta,
+and filled buttons use dark text. The package default remains Slate Neon.
+
+```tsx
+import { ThemeProvider, slateSageTheme } from '@principal-ade/industry-theme';
+
+<ThemeProvider theme={slateSageTheme}>
+  <ReadingSurface />
+</ThemeProvider>;
+```
+
+## Slate Peach reading theme
+
+`slatePeachTheme` is an alternative with soft green (`#7ccf9a`) accents and peach
+(`#e6a080`) primary text and links. It retains Slate Sage's dark surfaces,
+typography, and dark text on filled buttons. Slate Sage remains available unchanged;
+the package default is still Slate Neon.
+
 ## Color Modes
 
 The theme system supports automatic light/dark mode switching:
