@@ -1,4 +1,6 @@
-import { Theme } from './index';
+import { overrideThemeColors } from './semanticTokens';
+
+import type { Theme } from './index';
 
 // Style value can be string, number, array of values (for responsive), or nested style object
 type StyleValue = string | number | StyleValue[] | { [key: string]: StyleValue };
@@ -10,8 +12,7 @@ type StyleObject = Record<string, StyleValue>;
 
 // Get a color value from the theme
 export const getColor = (theme: Theme, colorKey: string): string => {
-  // Access colors directly, ignoring the modes property
-  const colors = theme.colors as Record<string, unknown>;
+  const colors = theme.colors as unknown as Record<string, unknown>;
   const value = colors[colorKey];
   return typeof value === 'string' ? value : colorKey;
 };
@@ -99,9 +100,11 @@ export const createStyle = (theme: Theme, styleObj: StyleObject): StyleObject =>
 export const mergeThemes = (baseTheme: Theme, ...overrides: Partial<Theme>[]): Theme => {
   return overrides.reduce<Theme>(
     (theme: Theme, override: Partial<Theme>): Theme => ({
+      appearance: override.appearance || theme.appearance,
       space: override.space || theme.space,
       fonts: { ...theme.fonts, ...(override.fonts || {}) },
       fontSizes: override.fontSizes || theme.fontSizes,
+      fontScale: override.fontScale ?? theme.fontScale,
       fontWeights: { ...theme.fontWeights, ...(override.fontWeights || {}) },
       lineHeights: { ...theme.lineHeights, ...(override.lineHeights || {}) },
       breakpoints: override.breakpoints || theme.breakpoints,
@@ -109,10 +112,7 @@ export const mergeThemes = (baseTheme: Theme, ...overrides: Partial<Theme>[]): T
       radii: override.radii || theme.radii,
       shadows: override.shadows || theme.shadows,
       zIndices: override.zIndices || theme.zIndices,
-      colors: {
-        ...theme.colors,
-        ...(override.colors || {}),
-      },
+      colors: overrideThemeColors(theme.colors, override.colors || {}),
       buttons: { ...theme.buttons, ...(override.buttons || {}) },
       text: { ...theme.text, ...(override.text || {}) },
       cards: { ...theme.cards, ...(override.cards || {}) },

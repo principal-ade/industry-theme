@@ -14,6 +14,9 @@ import {
   enterpriseTheme,
   neuralPulseTheme,
   humanCentricTheme,
+  terminalLightTheme,
+  enterpriseLightTheme,
+  humanCentricDarkTheme,
 } from './themes';
 import { ThemeShowcase } from './ThemeShowcase';
 
@@ -47,6 +50,30 @@ export const Terminal: Story = {
   args: {
     theme: terminalTheme,
     title: 'Terminal Theme',
+    showValues: true,
+  },
+};
+
+export const TerminalLight: Story = {
+  args: {
+    theme: terminalLightTheme,
+    title: 'Terminal Light Theme',
+    showValues: true,
+  },
+};
+
+export const EnterpriseLight: Story = {
+  args: {
+    theme: enterpriseLightTheme,
+    title: 'Enterprise Light Theme',
+    showValues: true,
+  },
+};
+
+export const HumanCentricDark: Story = {
+  args: {
+    theme: humanCentricDarkTheme,
+    title: 'Human-Centric Dark Theme',
     showValues: true,
   },
 };

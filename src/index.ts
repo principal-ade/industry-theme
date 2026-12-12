@@ -3,6 +3,7 @@
  * Based on https://theme-ui.com/theme-spec
  */
 
+import type { SemanticColors } from './semanticTokens';
 import { slateNeonTheme } from './themes';
 
 // Component style variant types
@@ -40,11 +41,53 @@ type CardVariant = {
   borderColor?: string;
 };
 
+/** The colors a theme is built from. Every one is required. */
+export interface ThemeBaseColors {
+  // Base colors
+  text: string;
+  background: string;
+  primary: string;
+  secondary: string;
+  accent: string;
+  highlight: string;
+  muted: string;
+
+  // Status colors
+  success: string;
+  warning: string;
+  error: string;
+  info: string;
+
+  // Additional semantic colors for our use case
+  border: string;
+  backgroundSecondary: string;
+  backgroundTertiary: string;
+  backgroundLight: string;
+  /** A recessed surface (inactive tabs, wells). Equal to `background` where a theme has none. */
+  backgroundDark: string;
+  backgroundHover: string;
+  surface: string;
+  textSecondary: string;
+  textTertiary: string;
+  textMuted: string;
+
+  // Search highlight colors
+  highlightBg: string;
+  highlightBorder: string;
+
+  // Text color for use on primary background (e.g., button text)
+  textOnPrimary: string;
+  // Text color for use on secondary background
+  textOnSecondary: string;
+  // Text color for use on accent background
+  textOnAccent: string;
+}
+
+export type ThemeAppearance = 'light' | 'dark';
+
 export interface Theme {
-  // Color modes (optional)
-  modes?: {
-    [modeName: string]: Partial<Theme['colors']>;
-  };
+  /** Whether the theme is light or dark overall. */
+  appearance: ThemeAppearance;
 
   // Scale values for consistent spacing
   space: number[];
@@ -59,7 +102,7 @@ export interface Theme {
   fontSizes: number[];
 
   // Font scaling factor (1.0 = normal, 1.2 = 20% larger, 0.8 = 20% smaller)
-  fontScale?: number;
+  fontScale: number;
 
   fontWeights: {
     body: number;
@@ -84,47 +127,8 @@ export interface Theme {
   shadows: string[];
   zIndices: number[];
 
-  // Colors - Theme UI spec structure
-  colors: {
-    // Base colors
-    text: string;
-    background: string;
-    primary: string;
-    secondary: string;
-    accent: string;
-    highlight: string;
-    muted: string;
-
-    // Status colors
-    success: string;
-    warning: string;
-    error: string;
-    info: string;
-
-    // Additional semantic colors for our use case
-    border: string;
-    backgroundSecondary: string;
-    backgroundTertiary: string;
-    backgroundLight: string;
-    backgroundDark?: string;
-    backgroundHover: string;
-    primaryBlade?: string;
-    surface: string;
-    textSecondary: string;
-    textTertiary: string;
-    textMuted: string;
-
-    // Search highlight colors
-    highlightBg?: string;
-    highlightBorder?: string;
-
-    // Text color for use on primary background (e.g., button text)
-    textOnPrimary: string;
-    // Text color for use on secondary background
-    textOnSecondary: string;
-    // Text color for use on accent background
-    textOnAccent: string;
-  };
+  // Colors: base colors plus the semantic tokens. Every one is required.
+  colors: ThemeBaseColors & SemanticColors;
 
   // Component variants (optional but useful)
   buttons: {
@@ -151,6 +155,7 @@ export const theme: Theme = slateNeonTheme;
 // Export all themes for direct access
 export {
   terminalTheme,
+  terminalLightTheme,
   regalTheme,
   matrixTheme,
   matrixMinimalTheme,
@@ -162,8 +167,10 @@ export {
   iceTangerineTheme,
   iceTangerineDarkTheme,
   enterpriseTheme,
+  enterpriseLightTheme,
   neuralPulseTheme,
   humanCentricTheme,
+  humanCentricDarkTheme,
   defaultMarkdownTheme,
   defaultEditorTheme,
   defaultTerminalTheme,
@@ -173,7 +180,7 @@ export {
  * Scale font sizes in a theme by a given factor
  */
 export function scaleThemeFonts(theme: Theme, scale: number): Theme {
-  const currentScale = theme.fontScale || 1.0;
+  const currentScale = theme.fontScale;
 
   // Calculate effective scale (remove current scale and apply new scale)
   const effectiveScale = scale / currentScale;
@@ -189,7 +196,7 @@ export function scaleThemeFonts(theme: Theme, scale: number): Theme {
  * Increase font scale by 10%
  */
 export function increaseFontScale(theme: Theme): Theme {
-  const currentScale = theme.fontScale || 1.0;
+  const currentScale = theme.fontScale;
   const newScale = Math.min(currentScale * 1.1, 2.0); // Cap at 200%
   return scaleThemeFonts(theme, newScale);
 }
@@ -198,7 +205,7 @@ export function increaseFontScale(theme: Theme): Theme {
  * Decrease font scale by 10%
  */
 export function decreaseFontScale(theme: Theme): Theme {
-  const currentScale = theme.fontScale || 1.0;
+  const currentScale = theme.fontScale;
   const newScale = Math.max(currentScale * 0.9, 0.5); // Floor at 50%
   return scaleThemeFonts(theme, newScale);
 }
@@ -228,11 +235,19 @@ export {
 } from './utils';
 
 // Export theme helper functions
-export { overrideColors, makeTheme, addMode, getMode } from './themeHelpers';
+export { overrideColors, makeTheme } from './themeHelpers';
+
+// Export light/dark theme pairs
+export { themePairs } from './themePairs';
+export type { ThemePair } from './themePairs';
 
 // Export ThemeShowcase component
 export { ThemeShowcase } from './ThemeShowcase';
 export type { ThemeShowcaseProps } from './ThemeShowcase';
+
+// Export semantic tokens and the helpers for deriving and overriding them
+export { SEMANTIC_COLOR_KEYS, deriveSemanticColors, overrideThemeColors } from './semanticTokens';
+export type { SemanticColors, SemanticColorKey } from './semanticTokens';
 
 // Export contrast evaluation utilities
 export {

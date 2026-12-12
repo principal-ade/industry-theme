@@ -9,7 +9,11 @@
  * that is actually rendered, whereas this audits every declared color role.
  */
 
-import { Theme } from './index';
+import { compositeOver, contrastRatio } from './color';
+
+import type { Theme } from './index';
+
+export { parseColor, relativeLuminance, contrastRatio } from './color';
 
 /** WCAG 2.x contrast thresholds. */
 export const WCAG_THRESHOLDS = {
@@ -24,72 +28,6 @@ export const WCAG_THRESHOLDS = {
 export type ContrastUse = keyof typeof WCAG_THRESHOLDS;
 export type ContrastLevel = 'AAA' | 'AA' | 'fail';
 
-/** Parse a CSS color string into an [r, g, b] triple in the 0–255 range. */
-export function parseColor(input: string): [number, number, number] | null {
-  if (!input) return null;
-  const color = input.trim().toLowerCase();
-
-  // #rgb / #rgba / #rrggbb / #rrggbbaa
-  if (color.startsWith('#')) {
-    let hex = color.slice(1);
-    if (hex.length === 3 || hex.length === 4) {
-      hex = hex
-        .split('')
-        .map((c) => c + c)
-        .join('');
-    }
-    if (hex.length === 6 || hex.length === 8) {
-      const r = parseInt(hex.slice(0, 2), 16);
-      const g = parseInt(hex.slice(2, 4), 16);
-      const b = parseInt(hex.slice(4, 6), 16);
-      if ([r, g, b].some((n) => Number.isNaN(n))) return null;
-      return [r, g, b];
-    }
-    return null;
-  }
-
-  // rgb(...) / rgba(...)
-  const rgbMatch = color.match(/^rgba?\(([^)]+)\)$/);
-  if (rgbMatch) {
-    const parts = rgbMatch[1]
-      .split(/[,/\s]+/)
-      .filter(Boolean)
-      .slice(0, 3);
-    if (parts.length < 3) return null;
-    const channels = parts.map((p) =>
-      p.endsWith('%') ? Math.round((parseFloat(p) / 100) * 255) : parseFloat(p),
-    );
-    if (channels.some((n) => Number.isNaN(n))) return null;
-    return [channels[0], channels[1], channels[2]];
-  }
-
-  return null;
-}
-
-/** Relative luminance per WCAG, from an [r, g, b] triple (0–255). */
-export function relativeLuminance([r, g, b]: [number, number, number]): number {
-  const toLinear = (c: number) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-  };
-  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-}
-
-/**
- * WCAG contrast ratio between two colors (1–21). Returns `null` if either
- * color cannot be parsed.
- */
-export function contrastRatio(fg: string, bg: string): number | null {
-  const a = parseColor(fg);
-  const b = parseColor(bg);
-  if (!a || !b) return null;
-  const l1 = relativeLuminance(a);
-  const l2 = relativeLuminance(b);
-  const lighter = Math.max(l1, l2);
-  const darker = Math.min(l1, l2);
-  return (lighter + 0.05) / (darker + 0.05);
-}
-
 /** Classify a ratio against the thresholds for a given use. */
 export function gradeContrast(ratio: number, use: ContrastUse): ContrastLevel {
   const t = WCAG_THRESHOLDS[use];
@@ -98,7 +36,7 @@ export function gradeContrast(ratio: number, use: ContrastUse): ContrastLevel {
   return 'fail';
 }
 
-type ColorKey = keyof Theme['colors'];
+type ColorKey = Exclude<keyof Theme['colors'], number | symbol>;
 
 /** A foreground/background pairing to audit. */
 export interface ContrastPair {
@@ -136,6 +74,37 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   { label: 'info on background', fg: 'info', bg: 'background', use: 'ui' },
   { label: 'border on background', fg: 'border', bg: 'background', use: 'ui' },
   { label: 'border on surface', fg: 'border', bg: 'surface', use: 'ui' },
+
+  // Semantic tokens: labels on solid status fills
+  { label: 'textOnSuccess on success', fg: 'textOnSuccess', bg: 'success', use: 'text' },
+  { label: 'textOnWarning on warning', fg: 'textOnWarning', bg: 'warning', use: 'text' },
+  { label: 'textOnError on error', fg: 'textOnError', bg: 'error', use: 'text' },
+  { label: 'textOnInfo on info', fg: 'textOnInfo', bg: 'info', use: 'text' },
+
+  // Semantic tokens: status and brand colors used as text
+  { label: 'successText on background', fg: 'successText', bg: 'background', use: 'text' },
+  { label: 'warningText on background', fg: 'warningText', bg: 'background', use: 'text' },
+  { label: 'errorText on background', fg: 'errorText', bg: 'background', use: 'text' },
+  { label: 'infoText on background', fg: 'infoText', bg: 'background', use: 'text' },
+  { label: 'successText on successBg', fg: 'successText', bg: 'successBg', use: 'text' },
+  { label: 'warningText on warningBg', fg: 'warningText', bg: 'warningBg', use: 'text' },
+  { label: 'errorText on errorBg', fg: 'errorText', bg: 'errorBg', use: 'text' },
+  { label: 'infoText on infoBg', fg: 'infoText', bg: 'infoBg', use: 'text' },
+  { label: 'primaryText on background', fg: 'primaryText', bg: 'background', use: 'text' },
+  { label: 'primaryText on surface', fg: 'primaryText', bg: 'surface', use: 'text' },
+
+  // Semantic tokens: body text on the translucent status and state surfaces
+  { label: 'text on successBg', fg: 'text', bg: 'successBg', use: 'text' },
+  { label: 'text on warningBg', fg: 'text', bg: 'warningBg', use: 'text' },
+  { label: 'text on errorBg', fg: 'text', bg: 'errorBg', use: 'text' },
+  { label: 'text on infoBg', fg: 'text', bg: 'infoBg', use: 'text' },
+  { label: 'text on backgroundSelected', fg: 'text', bg: 'backgroundSelected', use: 'text' },
+  { label: 'text on backgroundActive', fg: 'text', bg: 'backgroundActive', use: 'text' },
+
+  // Semantic tokens: non-text UI
+  { label: 'focusRing on background', fg: 'focusRing', bg: 'background', use: 'ui' },
+  { label: 'borderStrong on background', fg: 'borderStrong', bg: 'background', use: 'ui' },
+  { label: 'borderStrong on surface', fg: 'borderStrong', bg: 'surface', use: 'ui' },
 ];
 
 export interface ContrastResult {
@@ -156,11 +125,15 @@ export interface ThemeContrastReport {
   passesAA: boolean;
 }
 
-/** Run the full contrast audit for a single theme. */
+/**
+ * Run the full contrast audit for a single theme. Translucent colors are
+ * flattened onto the theme's `background` before measuring.
+ */
 export function evaluateThemeContrast(theme: Theme): ThemeContrastReport {
+  const { colors } = theme;
   const results: ContrastResult[] = CONTRAST_PAIRS.map((pair) => {
-    const fgColor = (theme.colors[pair.fg] as string) ?? '';
-    const bgColor = (theme.colors[pair.bg] as string) ?? '';
+    const bgColor = compositeOver((colors[pair.bg] as string) ?? '', colors.background);
+    const fgColor = compositeOver((colors[pair.fg] as string) ?? '', bgColor);
     const ratio = contrastRatio(fgColor, bgColor);
     const required = WCAG_THRESHOLDS[pair.use].AA;
     const level = ratio === null ? 'fail' : gradeContrast(ratio, pair.use);

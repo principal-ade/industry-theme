@@ -1,6 +1,70 @@
 import React from 'react';
 
+import type { SemanticColorKey } from './semanticTokens';
+
 import { Theme } from './index';
+
+/** How a semantic token is previewed: what is painted, and on what. */
+type TokenSample = {
+  key: SemanticColorKey;
+  /** `text`: the token colors "Aa" on `on`. `fill`: the token is painted over `on`. */
+  kind: 'text' | 'fill' | 'border';
+  /** Backdrop: another color key. Defaults to `background`. */
+  on?: keyof Theme['colors'];
+};
+
+const SEMANTIC_GROUPS: { title: string; samples: TokenSample[] }[] = [
+  {
+    title: 'Text on status fills',
+    samples: [
+      { key: 'textOnSuccess', kind: 'text', on: 'success' },
+      { key: 'textOnWarning', kind: 'text', on: 'warning' },
+      { key: 'textOnError', kind: 'text', on: 'error' },
+      { key: 'textOnInfo', kind: 'text', on: 'info' },
+    ],
+  },
+  {
+    title: 'Status and brand colors as text',
+    samples: [
+      { key: 'successText', kind: 'text' },
+      { key: 'warningText', kind: 'text' },
+      { key: 'errorText', kind: 'text' },
+      { key: 'infoText', kind: 'text' },
+      { key: 'primaryText', kind: 'text' },
+    ],
+  },
+  {
+    title: 'Status surfaces and borders',
+    samples: [
+      { key: 'successBg', kind: 'fill' },
+      { key: 'warningBg', kind: 'fill' },
+      { key: 'errorBg', kind: 'fill' },
+      { key: 'infoBg', kind: 'fill' },
+      { key: 'successBorder', kind: 'border' },
+      { key: 'warningBorder', kind: 'border' },
+      { key: 'errorBorder', kind: 'border' },
+      { key: 'infoBorder', kind: 'border' },
+    ],
+  },
+  {
+    title: 'Interaction states',
+    samples: [
+      { key: 'backgroundSelected', kind: 'fill', on: 'surface' },
+      { key: 'backgroundActive', kind: 'fill', on: 'surface' },
+      { key: 'focusRing', kind: 'border' },
+    ],
+  },
+  {
+    title: 'Borders, disabled and overlay',
+    samples: [
+      { key: 'borderSubtle', kind: 'border' },
+      { key: 'borderStrong', kind: 'border' },
+      { key: 'textDisabled', kind: 'text', on: 'backgroundDisabled' },
+      { key: 'backgroundDisabled', kind: 'fill' },
+      { key: 'overlay', kind: 'fill' },
+    ],
+  },
+];
 
 export interface ThemeShowcaseProps {
   theme: Theme;
@@ -28,6 +92,8 @@ export const ThemeShowcase: React.FC<ThemeShowcaseProps> = ({
   showValues = true,
   sections = ['colors', 'typography', 'spacing', 'shadows', 'radii'],
 }) => {
+  const semanticColors = theme.colors;
+
   const containerStyle: React.CSSProperties = {
     fontFamily: theme.fonts.body,
     color: theme.colors.text,
@@ -39,7 +105,7 @@ export const ThemeShowcase: React.FC<ThemeShowcaseProps> = ({
   const sectionStyle: React.CSSProperties = {
     marginBottom: theme.space[5],
     padding: theme.space[4],
-    backgroundColor: theme.colors.surface || theme.colors.backgroundSecondary,
+    backgroundColor: theme.colors.surface,
     borderRadius: theme.radii[2],
     border: `1px solid ${theme.colors.border}`,
   };
@@ -99,8 +165,7 @@ export const ThemeShowcase: React.FC<ThemeShowcaseProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     padding: theme.space[2],
-                    backgroundColor:
-                      theme.colors.backgroundLight || theme.colors.backgroundTertiary,
+                    backgroundColor: theme.colors.backgroundLight,
                     borderRadius: theme.radii[1],
                   }}
                 >
@@ -161,8 +226,7 @@ export const ThemeShowcase: React.FC<ThemeShowcaseProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     padding: theme.space[2],
-                    backgroundColor:
-                      theme.colors.backgroundLight || theme.colors.backgroundTertiary,
+                    backgroundColor: theme.colors.backgroundLight,
                     borderRadius: theme.radii[1],
                   }}
                 >
@@ -218,8 +282,7 @@ export const ThemeShowcase: React.FC<ThemeShowcaseProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 padding: theme.space[2],
-                backgroundColor:
-                  theme.colors.backgroundLight || theme.colors.backgroundTertiary,
+                backgroundColor: theme.colors.backgroundLight,
                 borderRadius: theme.radii[1],
               }}
             >
@@ -280,8 +343,7 @@ export const ThemeShowcase: React.FC<ThemeShowcaseProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 padding: theme.space[2],
-                backgroundColor:
-                  theme.colors.backgroundLight || theme.colors.backgroundTertiary,
+                backgroundColor: theme.colors.backgroundLight,
                 borderRadius: theme.radii[1],
               }}
             >
@@ -342,8 +404,7 @@ export const ThemeShowcase: React.FC<ThemeShowcaseProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 padding: theme.space[2],
-                backgroundColor:
-                  theme.colors.backgroundLight || theme.colors.backgroundTertiary,
+                backgroundColor: theme.colors.backgroundLight,
                 borderRadius: theme.radii[1],
               }}
             >
@@ -416,7 +477,6 @@ export const ThemeShowcase: React.FC<ThemeShowcaseProps> = ({
               'backgroundLight',
               'backgroundDark',
               'backgroundHover',
-              'primaryBlade',
               'surface',
             ].map((key) => {
               const color = theme.colors[key as keyof typeof theme.colors];
@@ -456,6 +516,89 @@ export const ThemeShowcase: React.FC<ThemeShowcaseProps> = ({
               );
             })}
           </div>
+
+          {/* Semantic tokens */}
+          {SEMANTIC_GROUPS.map((group) => (
+            <React.Fragment key={group.title}>
+              <h3 style={subheadingStyle}>{group.title}</h3>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+                  gap: theme.space[3],
+                  marginBottom: theme.space[3],
+                }}
+              >
+                {group.samples.map(({ key, kind, on = 'background' }) => {
+                  const color = semanticColors[key];
+                  const backdrop = semanticColors[on] as string;
+                  return (
+                    <div
+                      key={key}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        padding: theme.space[2],
+                        backgroundColor: theme.colors.backgroundLight,
+                        borderRadius: theme.radii[1],
+                      }}
+                    >
+                      <div
+                        style={{
+                          position: 'relative',
+                          flexShrink: 0,
+                          width: 40,
+                          height: 40,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          overflow: 'hidden',
+                          boxSizing: 'border-box',
+                          backgroundColor: backdrop,
+                          border:
+                            kind === 'border'
+                              ? `2px solid ${color}`
+                              : `1px solid ${theme.colors.border}`,
+                          borderRadius: theme.radii[1],
+                          marginRight: theme.space[2],
+                          color: kind === 'text' ? color : undefined,
+                          fontWeight: theme.fontWeights.semibold,
+                          fontSize: theme.fontSizes[1],
+                        }}
+                      >
+                        {kind === 'fill' && (
+                          <div style={{ position: 'absolute', inset: 0, backgroundColor: color }} />
+                        )}
+                        {kind === 'text' && 'Aa'}
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <div
+                          style={{
+                            fontFamily: theme.fonts.monospace,
+                            fontSize: theme.fontSizes[1],
+                            fontWeight: theme.fontWeights.medium,
+                          }}
+                        >
+                          {key}
+                        </div>
+                        {showValues && (
+                          <div
+                            style={{
+                              fontFamily: theme.fonts.monospace,
+                              fontSize: theme.fontSizes[0],
+                              color: theme.colors.textSecondary,
+                            }}
+                          >
+                            {color}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </React.Fragment>
+          ))}
         </div>
       )}
 
@@ -694,48 +837,6 @@ export const ThemeShowcase: React.FC<ThemeShowcaseProps> = ({
                     {shadow === 'none' ? 'none' : '...'}
                   </div>
                 )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Theme Modes */}
-      {theme.modes && Object.keys(theme.modes).length > 0 && (
-        <div style={sectionStyle}>
-          <h2 style={headingStyle}>Available Modes</h2>
-          <div
-            style={{
-              display: 'flex',
-              gap: theme.space[2],
-              flexWrap: 'wrap',
-            }}
-          >
-            <div
-              style={{
-                padding: `${theme.space[2]}px ${theme.space[3]}px`,
-                backgroundColor: theme.colors.primary,
-                color: theme.colors.textOnPrimary,
-                borderRadius: theme.radii[2],
-                fontFamily: theme.fonts.body,
-                fontSize: theme.fontSizes[1],
-              }}
-            >
-              default
-            </div>
-            {Object.keys(theme.modes).map((modeName) => (
-              <div
-                key={modeName}
-                style={{
-                  padding: `${theme.space[2]}px ${theme.space[3]}px`,
-                  backgroundColor: theme.colors.secondary,
-                  color: theme.colors.text,
-                  borderRadius: theme.radii[2],
-                  fontFamily: theme.fonts.body,
-                  fontSize: theme.fontSizes[1],
-                }}
-              >
-                {modeName}
               </div>
             ))}
           </div>

@@ -13,21 +13,31 @@ import {
   enterpriseTheme,
   neuralPulseTheme,
   humanCentricTheme,
+  slateSageTheme,
+  slatePeachTheme,
+  terminalLightTheme,
+  enterpriseLightTheme,
+  humanCentricDarkTheme,
 } from './themes';
 
 const allThemes = [
   { name: 'Terminal', theme: terminalTheme },
+  { name: 'Terminal Light', theme: terminalLightTheme },
   { name: 'Regal', theme: regalTheme },
   { name: 'Matrix', theme: matrixTheme },
   { name: 'Matrix Minimal', theme: matrixMinimalTheme },
   { name: 'Slate', theme: slateTheme },
   { name: 'Slate Neon', theme: slateNeonTheme },
+  { name: 'Slate Sage', theme: slateSageTheme },
+  { name: 'Slate Peach', theme: slatePeachTheme },
   { name: 'Slate Gold', theme: slateGoldTheme },
   { name: 'Ice Tangerine', theme: iceTangerineTheme },
   { name: 'Ice Tangerine Dark', theme: iceTangerineDarkTheme },
   { name: 'Enterprise', theme: enterpriseTheme },
+  { name: 'Enterprise Light', theme: enterpriseLightTheme },
   { name: 'Neural Pulse', theme: neuralPulseTheme },
   { name: 'Human-Centric', theme: humanCentricTheme },
+  { name: 'Human-Centric Dark', theme: humanCentricDarkTheme },
 ];
 
 const meta: Meta<typeof ContrastReport> = {
@@ -67,4 +77,3 @@ export const TangerineAndSlateNeon: Story = {
 export const Terminal: Story = {
   args: { title: 'Terminal Theme', theme: terminalTheme },
 };
-
